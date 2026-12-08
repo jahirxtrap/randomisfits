@@ -10,7 +10,7 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -26,7 +26,7 @@ public class BaseLightBlock extends Block implements SimpleWaterloggedBlock {
     private final float width, height;
 
     public BaseLightBlock(float width, float height, Properties properties) {
-        super(properties.pushReaction(PushReaction.POPPED).sound(SoundType.METAL).strength(0.5f).lightLevel($ -> 15));
+        super(properties.pushReaction(PushReaction.POPPED).sound(BlockSoundSets.METAL).strength(0.5f).lightLevel($ -> 15));
         this.registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(BlockStateProperties.WATERLOGGED, false));
         this.width = width;
         this.height = height;
@@ -76,6 +76,6 @@ public class BaseLightBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 }

@@ -5,11 +5,11 @@ import com.jahirtrap.randomisfits.item.CraftingPlateItem;
 import com.jahirtrap.randomisfits.item.EnderBagItem;
 import com.jahirtrap.randomisfits.network.PacketHandler;
 import com.jahirtrap.randomisfits.network.message.MessageOpenMenu;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
-import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,15 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class AbstractContainerScreenMixin {
 
     @Shadow
-    @Nullable
-    protected Slot hoveredSlot;
+    protected abstract SlotWidget getHoveredSlot();
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     public void mouseClicked(MouseButtonEvent buttonEvent, boolean bl, CallbackInfoReturnable<Boolean> cir) {
-        Slot slot = hoveredSlot;
-        if (ModConfig.rightClickSlotOpenMenu && slot != null && buttonEvent.button() == 1) {
+        SlotWidget slotWidget = getHoveredSlot();
+        if (ModConfig.rightClickSlotOpenMenu && buttonEvent.isRightMouse() && slotWidget != null && slotWidget.slot().container instanceof Inventory) {
             int menu = 0;
-            Item item = slot.getItem().getItem();
+            Item item = slotWidget.slot().getItem().getItem();
             if (item instanceof EnderBagItem) menu = 1;
             else if (item instanceof CraftingPlateItem) menu = 2;
 

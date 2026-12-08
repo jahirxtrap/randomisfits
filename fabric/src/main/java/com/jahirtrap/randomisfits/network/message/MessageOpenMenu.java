@@ -10,6 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 
 import static com.jahirtrap.randomisfits.RandomisfitsMod.MODID;
 
@@ -27,13 +28,9 @@ public record MessageOpenMenu(int menu) implements CustomPacketPayload {
         int menu = message.menu;
         context.server().execute(() -> {
             ServerPlayer player = context.player();
-            if (ModConfig.rightClickSlotOpenMenu) {
-                if (menu == 1) {
-                    ModContent.ENDER_BAG.use(player.level(), player, InteractionHand.MAIN_HAND);
-                } else if (menu == 2) {
-                    ModContent.CRAFTING_PLATE.use(player.level(), player, InteractionHand.MAIN_HAND);
-                }
-            }
+            Item item = menu == 1 ? ModContent.ENDER_BAG : menu == 2 ? ModContent.CRAFTING_PLATE : null;
+            if (ModConfig.rightClickSlotOpenMenu && item != null && player.getInventory().contains(stack -> stack.is(item)))
+                item.use(player.level(), player, InteractionHand.MAIN_HAND);
         });
     }
 
